@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Mawhub — Undangan Pernikahan Muhammad & Humaira</title>
+  <!-- Google Fonts & Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #fefaf5;
+      color: #2e2a28;
+      scroll-behavior: smooth;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* ========== PRELOADER / ANIMASI KITAB SUCI ========== */
+    .kitab-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #fdf8f0 0%, #f9ede1 100%);
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 1.2s ease-in-out, visibility 0.3s;
+      backdrop-filter: blur(2px);
+    }
+
+    .kitab-container {
+      position: relative;
+      width: 340px;
+      height: 440px;
+      perspective: 1200px;
+      cursor: default;
+    }
+
+    .kitab {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 1.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-origin: center left;
+    }
+
+    .page-left, .page-right {
+      position: absolute;
+      width: 50%;
+      height: 100%;
+      background: #fffaf2;
+      backface-visibility: hidden;
+      border-radius: 8px 0 0 8px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+
+    .page-left {
+      left: 0;
+      background: linear-gradient(135deg, #fff5e6, #fef0e3);
+      border-right: 2px solid #e9cfb5;
+      transform-origin: right center;
+      border-radius: 12px 0 0 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .page-right {
+      right: 0;
+      width: 50%;
+      background: #fffbf5;
+      border-radius: 0 12px 12px 0;
+      box-shadow: inset -5px 0 10px rgba(0,0,0,0.02), 5px 0 10px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      transform-origin: left center;
+    }
+
+    .cahaya {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(255,215,150,0.6) 0%, rgba(255,180,80,0) 80%);
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      z-index: 5;
+      border-radius: 16px;
+    }
+
+    .cahaya.aktif {
+      opacity: 1;
+      animation: sinarMenyala 1.2s infinite alternate;
+    }
+
+    @keyframes sinarMenyala {
+      0% { opacity: 0.4; transform: scale(0.98);}
+      100% { opacity: 0.9; transform: scale(1.02);}
+    }
+
+    .ayat-pembuka {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      color: #b77e62;
+      text-align: center;
+      margin-bottom: 20px;
+      font-style: italic;
+      letter-spacing: 1px;
+    }
+
+    .nama-mempelai-kitab {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #8b5a42;
+      text-align: center;
+      line-height: 1.3;
+      margin: 15px 0;
+    }
+
+    .nama-mempelai-kitab span {
+      display: block;
+      font-size: 1rem;
+      font-weight: 400;
+      color: #b77e62;
+      margin: 8px 0;
+    }
+
+    .kitab-icon {
+      font-size: 2.5rem;
+      color: #d9aa8b;
+      margin-bottom: 15px;
+    }
+
+    .kitab.buka {
+      transform: rotateY(-180deg);
+    }
+
+    .loading-text {
+      position: absolute;
+      bottom: -60px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #a77b62;
+      font-weight: 500;
+      letter-spacing: 2px;
+    }
+
+    .main-content {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s ease 0.3s;
+    }
+
+    .main-content.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 252, 248, 0.96);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.02);
+      border-bottom: 1px solid #f0e4d8;
+    }
+
+    .nav-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #b87b5a, #d9aa8b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-weight: 500;
+      color: #4a3b32;
+      transition: 0.2s;
+    }
+
+    .nav-links a:hover { color: #b1624b; }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #fff5ed 0%, #fde9e0 100%);
+      padding: 80px 0 100px;
+      text-align: center;
+      border-bottom: 1px solid #f2e3da;
+    }
+    .hero-title { font-size: 3.8rem; font-family: 'Playfair Display', serif; color: #3c2a21; }
+    .hero-date { font-size: 1.3rem; background: #fff0e8; display: inline-block; padding: 8px 28px; border-radius: 60px; margin: 20px 0; color: #a55d44; }
+    .btn-primary, .btn-outline { padding: 12px 32px; border-radius: 40px; font-weight: 600; text-decoration: none; display: inline-block; transition: 0.25s; }
+    .btn-primary { background: #b1624b; color: white; }
+    .btn-outline { border: 1.5px solid #b1624b; color: #b1624b; background: transparent; }
+    .section-title { font-size: 2.6rem; text-align: center; font-family: 'Playfair Display', serif; margin-bottom: 20px; color: #3c2a21; }
+    .section-sub { text-align: center; max-width: 680px; margin: 0 auto 60px; color: #7f6a5c; }
+    .cards, .team-grid, .service-items, .blog-cards { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; }
+    .card, .service-item, .blog-card { background: white; border-radius: 28px; padding: 28px; text-align: center; border: 1px solid #f0e2d8; }
+    .story-grid { display: flex; gap: 50px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    .story-img img { width: 100%; border-radius: 28px; }
+    .rsvp-form { max-width: 720px; margin: 0 auto; background: white; padding: 40px; border-radius: 44px; box-shadow: 0 20px 35px -12px rgba(0,0,0,0.05); }
+    input, select, textarea { width: 100%; padding: 14px 18px; border-radius: 60px; border: 1px solid #e9dbd0; background: #fefcf9; font-family: 'Inter', sans-serif; }
+    .btn-rsvp { background: #b1624b; color: white; padding: 14px; border-radius: 60px; width: 100%; font-weight: 600; border: none; cursor: pointer; }
+    .wa-note { background: #eef7e8; border-radius: 40px; padding: 10px 20px; margin-top: 20px; font-size: 0.85rem; color: #2c6e2c; display: inline-block; }
+    .member-photo { width: 140px; height: 140px; background: #eedbcb; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #9b6a53; background: #f9ede5; }
+    footer { background: #2b241f; color: #cfc2b8; text-align: center; padding: 48px 0; margin-top: 40px; }
+    @media (max-width: 768px) { .hero-title { font-size: 2.5rem; } .nav-flex { flex-direction: column; gap: 16px; } .container { padding: 0 24px; } .section-title { font-size: 2rem; } }
+  </style>
+</head>
+<body>
+
+<!-- ANIMASI KITAB SUCI dengan nama Muhammad & Humaira -->
+<div id="kitabOverlay" class="kitab-overlay">
+  <div class="kitab-container">
+    <div class="kitab" id="kitabBuku">
+      <div class="page-left">
+        <i class="fas fa-book-open kitab-icon"></i>
+        <div class="ayat-pembuka">"Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri..."</div>
+        <div class="nama-mempelai-kitab">
+          Muhammad & Humaira
+          <span>“Mawaddah wa Rahmah”</span>
+        </div>
+        <div style="font-size: 0.85rem; margin-top: 15px; color:#9b7a64;">ٱلْحَمْدُ لِلَّٰهِ</div>
+      </div>
+      <div class="page-right">
+        <i class="fas fa-ring" style="font-size: 2rem; color: #d9aa8b; margin-bottom: 15px;"></i>
+        <div style="font-family: 'Playfair Display'; font-size: 1.3rem; color:#8b5a42;">19 September 2026</div>
+        <div style="margin-top: 20px; font-size: 0.9rem; color:#b77e62;">“Dan Kami ciptakan kamu berpasang-pasangan”</div>
+      </div>
+    </div>
+    <div class="cahaya" id="cahayaKitab"></div>
+    <div class="loading-text" id="loadingText">✨ Membuka lembaran suci... ✨</div>
+  </div>
+</div>
+
+<!-- KONTEN UTAMA -->
+<div class="main-content" id="mainContent">
+  <nav class="navbar">
+    <div class="container nav-flex">
+      <div class="logo">Mawhub</div>
+      <ul class="nav-links">
+        <li><a href="#story">Kisah Cinta</a></li>
+        <li><a href="#details">Pernikahan</a></li>
+        <li><a href="#rsvp">RSVP WA</a></li>
+        <li><a href="#team">Keluarga</a></li>
+        <li><a href="#services">Layanan</a></li>
+        <li><a href="#blog">Berita</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-sub" style="font-size: 1.2rem; letter-spacing: 3px; color:#b77e62;">Simpan Tanggalnya</div>
+        <h1 class="hero-title">Muhammad & Humaira<br>Mengundang Anda</h1>
+        <div class="hero-date">Sabtu, 19 September 2026 — Taman Sakura Hills, Bandung</div>
+        <div class="btn-group" style="margin-top:30px;">
+          <a href="#rsvp" class="btn-primary">Konfirmasi via WhatsApp</a>
+          <a href="#story" class="btn-outline">Kisah Kami</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kisah Cinta -->
+    <section id="story" class="love-story" style="padding: 80px 0; background:white;">
+      <div class="container">
+        <h2 class="section-title">Kisah Cinta Kami</h2>
+        <div class="section-sub">Dari pertemuan singkat hingga janji sehidup semati — ini adalah perjalanan Muhammad & Humaira.</div>
+        <div class="story-grid">
+          <div class="story-text" style="flex:1;">
+            <p>Bertemu di sebuah pengajian kampus, Muhammad dan Humaira sering bertukar pikiran tentang kebaikan. Lambat laun, hati mereka tersentuh oleh ketulusan dan akhlak mulia masing-masing. Perjalanan penuh doa dan restu keluarga mengantarkan mereka pada hari yang penuh berkah ini.</p>
+            <p>Dengan keyakinan bahwa cinta sejati adalah anugerah dari Allah, mereka memantapkan hati untuk membangun rumah tangga yang sakinah, mawaddah, wa rahmah. Kini, dengan penuh rasa syukur, mereka mengundang keluarga, kerabat, dan sahabat untuk hadir dan memberikan doa restu.</p>
+          </div>
+          <div class="story-img" style="flex:1;"><img src="https://placehold.co/600x400/eedbcb/aa7a60?text=Muhammad+&+Humaira" alt="Pasangan Muhammad & Humaira"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detail Acara -->
+    <section id="details" class="details" style="background:#fef7f0; padding:80px 0;">
+      <div class="container">
+        <h2 class="section-title">Detail Acara</h2>
+        <div class="cards">
+          <div class="card"><i class="fas fa-calendar-alt"></i><h3>Tanggal & Waktu</h3><p>19 September 2026<br>Akad Nikah: 08.00 WIB<br>Resepsi: 10.00 - 15.00 WIB</p></div>
+          <div class="card"><i class="fas fa-map-marker-alt"></i><h3>Lokasi</h3><p>Taman Sakura Hills, Jl. Lembah Asri No. 8, Bandung, Jawa Barat</p></div>
+          <div class="card"><i class="fas fa-dress"></i><h3>Kode Busana</h3><p>Formal muslim / Batik & Kebaya<br>Warna pastel atau earth tone</p></div>
+          <div class="card"><i class="fas fa-gift"></i><h3>Hadiah</h3><p>Kehadiran Anda adalah hadiah terbaik. Untuk yang ingin memberi, tersedia kotak amplop di venue.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RSVP WA -->
+    <section id="rsvp" class="rsvp" style="padding:80px 0; background:#fff9f5;">
+      <div class="container">
+        <h2 class="section-title">Konfirmasi Kehadiran</h2>
+        <div class="section-sub">Isi data di bawah, teks konfirmasi akan otomatis dibuat & dikirim ke WhatsApp panitia</div>
+        <div class="rsvp-form">
+          <form id="rsvpWhatsAppForm">
+            <div class="form-row" style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:24px;">
+              <div class="form-group" style="flex:1;"><input type="text" placeholder="Nama Lengkap *" id="waName" required></div>
+              <div class="form-group" style="flex:1;"><input type="tel" placeholder="Nomor HP Anda *" id="waPhone" required></div>
+            </div>
+            <div class="form-row" style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:24px;">
+              <div class="form-group" style="flex:1;"><select id="waAttendance"><option value="Hadir">✅ Hadir dengan senang hati</option><option value="Tidak Hadir">❌ Berhalangan hadir</option></select></div>
+              <div class="form-group" style="flex:1;"><input type="number" placeholder="Jumlah Tamu" id="waGuestCount" min="1" value="1"></div>
+            </div>
+            <div class="form-group"><textarea rows="2" placeholder="Ucapan selamat / doa / pesan khusus (opsional)" id="waMessage"></textarea></div>
+            <button type="submit" class="btn-rsvp"><i class="fab fa-whatsapp"></i> Kirim Konfirmasi ke WhatsApp</button>
+            <div class="wa-note"><i class="fab fa-whatsapp"></i> Data akan otomatis dibuatkan teks & dikirim ke nomor panitia: 085156578924</div>
+            <p id="waFeedbackMsg" style="margin-top: 18px; font-size: 0.9rem; text-align: center;"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team / Keluarga: Mahrus Sholeh (pihak Muhammad) & KH. Muhtar Syafaat (pihak Humaira) -->
+    <section id="team" class="team" style="padding:80px 0; background:white;">
+      <div class="container">
+        <h2 class="section-title">Keluarga & Orang Tua</h2>
+        <div class="section-sub">Keluarga besar yang senantiasa mendoakan dan merestui</div>
+        <div class="team-grid">
+          <div class="team-member">
+            <div class="member-photo"><i class="fas fa-male fa-3x"></i></div>
+            <h3>Bapak Mahrus Sholeh</h3>
+            <p>Orang Tua dari Muhammad</p>
+          </div>
+          <div class="team-member">
+            <div class="member-photo"><i class="fas fa-user-tie fa-3x"></i></div>
+            <h3>KH. Muhtar Syafaat</h3>
+            <p>Orang Tua dari Humaira</p>
+          </div>
+          <div class="team-member">
+            <div class="member-photo"><i class="fas fa-female fa-3x"></i></div>
+            <h3>Ibu Siti Fatimaharani</h3>
+            <p>Ibu dari Muhammad</p>
+          </div>
+          <div class="team-member">
+            <div class="member-photo"><i class="fas fa-female fa-3x"></i></div>
+            <h3>Ibu Hj. Siti Aminah</h3>
+            <p>Ibu dari Humaira</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layanan -->
+    <section id="services" class="services" style="background:#fef7f0; padding:80px 0;">
+      <div class="container">
+        <h2 class="section-title">Layanan & Sentuhan Elegan</h2>
+        <div class="section-sub">Inspirasi dari kisah kami — menghadirkan keistimewaan untuk Anda</div>
+        <div class="service-items">
+          <div class="service-item"><i class="fas fa-camera-retro fa-2x" style="color:#b77e62; margin-bottom:16px;"></i><h3>Dokumentasi</h3><p>Foto & video sinematik mengabadikan tiap tawa dan haru.</p></div>
+          <div class="service-item"><i class="fas fa-music fa-2x" style="color:#b77e62; margin-bottom:16px;"></i><h3>Live Music & Hadrah</h3><p>Alunan musik akustik dan sholawat.</p></div>
+          <div class="service-item"><i class="fas fa-leaf fa-2x" style="color:#b77e62; margin-bottom:16px;"></i><h3>Dekorasi Floral</h3><p>Rangkaian bunga segar dengan sentuhan islami.</p></div>
+          <div class="service-item"><i class="fas fa-utensils fa-2x" style="color:#b77e62; margin-bottom:16px;"></i><h3>Catering Prasmanan</h3><p>Menu Nusantara & Internasional pilihan.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Proyek spesial -->
+    <div class="details" style="background:#ffffff; padding-top:0; padding-bottom:80px;">
+      <div class="container">
+        <h2 class="section-title">Proyek Spesial</h2>
+        <div class="section-sub">Kreasi penuh cinta untuk hari yang tak terlupakan</div>
+        <div class="service-items">
+          <div class="service-item"><i class="fas fa-envelope-open-text fa-2x" style="color:#b77e62;"></i><h3>Undangan Digital</h3><p>Desain islami modern dengan sentuhan kaligrafi.</p></div>
+          <div class="service-item"><i class="fas fa-hand-holding-heart fa-2x" style="color:#b77e62;"></i><h3>Amal Pernikahan</h3><p>Donasi untuk panti asuhan sebagai bentuk rasa syukur.</p></div>
+          <div class="service-item"><i class="fas fa-cocktail fa-2x" style="color:#b77e62;"></i><h3>Signature Mocktail</h3><p>"Muhammad's Spark" & "Humaira's Blossom" — non-alkohol.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blog / Berita -->
+    <section id="blog" class="blog" style="padding:80px 0;">
+      <div class="container">
+        <h2 class="section-title">Berita & Cerita Terkini</h2>
+        <div class="section-sub">Update persiapan pernikahan, inspirasi dekorasi, dan kabar gembira</div>
+        <div class="blog-cards">
+          <div class="blog-card">
+            <div class="blog-img" style="height:200px; background:#e7d5c9; display:flex; align-items:center; justify-content:center;"><i class="fas fa-cake-candles fa-4x"></i></div>
+            <div class="blog-content"><div class="blog-date">15 Maret 2026</div><h4>Preview Kue Pernikahan</h4><p>Red velvet dengan lapisan buttercream flora — manis dan elegan.</p></div>
+          </div>
+          <div class="blog-card">
+            <div class="blog-img" style="height:200px; background:#e7d5c9; display:flex; align-items:center; justify-content:center;"><i class="fas fa-hotel fa-4x"></i></div>
+            <div class="blog-content"><div class="blog-date">2 April 2026</div><h4>Panduan Akomodasi</h4><p>Rekomendasi hotel terdekat & antar jemput untuk tamu dari luar kota.</p></div>
+          </div>
+          <div class="blog-card">
+            <div class="blog-img" style="height:200px; background:#e7d5c9; display:flex; align-items:center; justify-content:center;"><i class="fas fa-ring fa-4x"></i></div>
+            <div class="blog-content"><div class="blog-date">10 Januari 2026</div><h4>Kisah di Balik Lamaran</h4><p>Bagaimana Muhammad mempersiapkan kejutan penuh makna untuk Humaira.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p style="font-size: 1.2rem; margin-bottom: 10px;">Mawhub — Template Undangan Elegan</p>
+      <p>Dibuat dengan penuh cinta untuk momen pernikahan Muhammad & Humaira.</p>
+      <p style="margin-top: 20px; font-size: 0.85rem;">© 2026 Muhammad & Humaira — Merayakan cinta dalam berkah.</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // ANIMASI KITAB SUCI
+  const overlay = document.getElementById('kitabOverlay');
+  const kitabElement = document.getElementById('kitabBuku');
+  const cahaya = document.getElementById('cahayaKitab');
+  const loadingTextSpan = document.getElementById('loadingText');
+  const mainContent = document.getElementById('mainContent');
+
+  mainContent.classList.remove('visible');
+  
+  setTimeout(() => { cahaya.classList.add('aktif'); }, 300);
+  setTimeout(() => { kitabElement.classList.add('buka'); loadingTextSpan.innerHTML = '✨ Kitab suci terbuka... cahaya cinta menyinari ✨'; }, 1000);
+  setTimeout(() => { cahaya.style.animation = 'sinarMenyala 0.6s infinite alternate'; cahaya.style.opacity = '0.95'; loadingTextSpan.innerHTML = '💫 "Muhammad & Humaira — semoga menjadi keluarga sakinah" 💫'; }, 1800);
+  setTimeout(() => {
+    overlay.style.opacity = '0';
+    setTimeout(() => {
+      overlay.style.display = 'none';
+      mainContent.classList.add('visible');
+      document.body.style.overflow = 'auto';
+    }, 800);
+  }, 3100);
+
+  // RSVP WHATSAPP
+  const formWA = document.getElementById('rsvpWhatsAppForm');
+  const feedbackWA = document.getElementById('waFeedbackMsg');
+  const TARGET_PHONE = '6285156578924';
+
+  function buildWhatsAppMessage(name, phone, attendance, guestCount, customMsg) {
+    let statusText = attendance === 'Hadir' ? '✅ HADIR' : '❌ TIDAK HADIR';
+    let statusLine = attendance === 'Hadir' 
+      ? 'Dengan sukacita, saya/keluarga akan hadir dalam acara pernikahan Muhammad & Humaira.'
+      : 'Dengan berat hati, saya/keluarga tidak dapat hadir, namun doa terbaik selalu mengiringi.';
+    let guestText = attendance === 'Hadir' ? `Jumlah tamu yang hadir: ${guestCount} orang` : 'Jumlah tamu: - (tidak hadir)';
+    let additional = customMsg && customMsg.trim() !== '' ? `\n\n📝 *Pesan/Tambahan:*\n${customMsg.trim()}` : '';
+    
+    const message = `*KONFIRMASI PERNIKAHAN MUHAMMAD & HUMAIRA* 💍
+
+👤 *Nama:* ${name}
+📞 *Nomor HP Tamu:* ${phone}
+🎯 *Status:* ${statusText}
+
+${statusLine}
+${guestText}
+
+📅 *Tanggal Acara:* Sabtu, 19 September 2026
+⏰ *Waktu:* Akad 08.00 WIB | Resepsi 10.00-15.00 WIB
+📍 *Lokasi:* Taman Sakura Hills, Bandung
+${additional}
+
+_*Terima kasih atas konfirmasinya. Doa restu Anda sangat berarti bagi kami.*_ 🙏✨`;
+    return encodeURIComponent(message);
+  }
+
+  formWA.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('waName').value.trim();
+    let phone = document.getElementById('waPhone').value.trim();
+    const attendance = document.getElementById('waAttendance').value;
+    let guestCount = document.getElementById('waGuestCount').value;
+    const customMsg = document.getElementById('waMessage').value;
+
+    if (!name) { feedbackWA.innerHTML = '<span style="color:#b77e62;">🌸 Masukkan nama lengkap.</span>'; return; }
+    if (!phone) { feedbackWA.innerHTML = '<span style="color:#b77e62;">📱 Masukkan nomor HP Anda.</span>'; return; }
+    phone = phone.replace(/[^0-9]/g, '');
+    if (phone.length < 8) { feedbackWA.innerHTML = '<span style="color:#b77e62;">Nomor HP tidak valid.</span>'; return; }
+    
+    let guestNum = parseInt(guestCount);
+    if (attendance === 'Hadir' && (isNaN(guestNum) || guestNum < 1)) guestNum = 1;
+    else if (attendance === 'Tidak Hadir') guestNum = 0;
+    else if (isNaN(guestNum)) guestNum = 1;
+    
+    const finalMsg = buildWhatsAppMessage(name, phone, attendance, guestNum, customMsg);
+    const waUrl = `https://wa.me/${TARGET_PHONE}?text=${finalMsg}`;
+    window.open(waUrl, '_blank');
+    feedbackWA.innerHTML = `<span style="color:#2c6e2c;">✅ ${name}, konfirmasi telah disusun sesuai data Anda. Klik kirim di WhatsApp.</span>`;
+    setTimeout(() => { feedbackWA.innerHTML = ''; }, 6000);
+  });
+</script>
+</body>
+</html>
